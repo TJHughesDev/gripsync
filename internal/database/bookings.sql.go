@@ -90,41 +90,44 @@ func (q *Queries) GetBooking(ctx context.Context, arg GetBookingParams) (Booking
 	return i, err
 }
 
-const listBookingsByUser = `-- name: ListBookingsByUser :many
-SELECT b.id, b.user_id, b.session_id, b.status, b.created_at, cs.start_datetime, cs.gym_id
+const getBookingsByUser = `-- name: GetBookingsByUser :many
+SELECT 
+    b.session_id,
+    cs.start_datetime,
+    cs.end_datetime,
+    cs.gym_id,
+    ct.name
 FROM bookings b
 JOIN class_sessions cs ON b.session_id = cs.id
+JOIN class_templates ct ON cs.template_id = ct.id
 WHERE b.user_id = $1
-ORDER BY cs.start_datetime
+  AND b.status = 'booked'
+ORDER BY cs.start_datetime ASC
 `
 
-type ListBookingsByUserRow struct {
-	ID            uuid.UUID
-	UserID        uuid.UUID
+type GetBookingsByUserRow struct {
 	SessionID     uuid.UUID
-	Status        string
-	CreatedAt     time.Time
 	StartDatetime time.Time
+	EndDatetime   time.Time
 	GymID         uuid.UUID
+	Name          string
 }
 
-func (q *Queries) ListBookingsByUser(ctx context.Context, userID uuid.UUID) ([]ListBookingsByUserRow, error) {
-	rows, err := q.db.QueryContext(ctx, listBookingsByUser, userID)
+func (q *Queries) GetBookingsByUser(ctx context.Context, userID uuid.UUID) ([]GetBookingsByUserRow, error) {
+	rows, err := q.db.QueryContext(ctx, getBookingsByUser, userID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ListBookingsByUserRow
+	var items []GetBookingsByUserRow
 	for rows.Next() {
-		var i ListBookingsByUserRow
+		var i GetBookingsByUserRow
 		if err := rows.Scan(
-			&i.ID,
-			&i.UserID,
 			&i.SessionID,
-			&i.Status,
-			&i.CreatedAt,
 			&i.StartDatetime,
+			&i.EndDatetime,
 			&i.GymID,
+			&i.Name,
 		); err != nil {
 			return nil, err
 		}

@@ -101,6 +101,31 @@ func (h *Handler) DeleteGym(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+func (h *Handler) JoinGym(w http.ResponseWriter, r *http.Request) {
+	userId, ok := auth.GetUserIDFromContext(r.Context())
+	if !ok {
+		jsonfuncs.RespondWithError(w, http.StatusUnauthorized, "user not authenticated", nil)
+		return
+	}
+
+	gymIDStr := r.PathValue("gym_id")
+	gymID, err := uuid.Parse(gymIDStr)
+	if err != nil {
+		jsonfuncs.RespondWithError(w, http.StatusBadRequest, "invalid gym id", err)
+		return
+	}
+
+	if err = h.queries.CreateGymUser(r.Context(), database.CreateGymUserParams{
+		UserID: userId,
+		GymID:  gymID,
+		Role:   "member",
+	}); err != nil {
+		jsonfuncs.RespondWithError(w, http.StatusUnauthorized, "Could not join gym", err)
+	}
+
+	w.WriteHeader(http.StatusCreated)
+}
+
 
 func (h *Handler) CheckGymRole(ctx context.Context, userID, gymID uuid.UUID) error {
     role, err := h.queries.GetGymUserRole(ctx, database.GetGymUserRoleParams{

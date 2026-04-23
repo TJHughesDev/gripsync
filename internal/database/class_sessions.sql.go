@@ -25,11 +25,10 @@ func (q *Queries) CancelSession(ctx context.Context, id uuid.UUID) error {
 
 const createClassSession = `-- name: CreateClassSession :one
 INSERT INTO class_sessions (
-    id, gym_id, template_id,
-    start_datetime, end_datetime,
-    capacity
+    id, gym_id, template_id, start_datetime, end_datetime, capacity
 )
-VALUES ($1,$2,$3,$4,$5,$6)
+VALUES ($1, $2, $3, $4, $5, $6)
+ON CONFLICT (gym_id, start_datetime) DO NOTHING
 RETURNING id, gym_id, template_id, start_datetime, end_datetime, capacity, is_cancelled, created_at
 `
 

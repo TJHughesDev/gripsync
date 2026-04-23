@@ -78,6 +78,28 @@ func (q *Queries) GetGymByName(ctx context.Context, name string) (Gym, error) {
 	return i, err
 }
 
+const getGymUser = `-- name: GetGymUser :one
+SELECT user_id, gym_id, role, created_at FROM gym_users
+WHERE gym_id = $1 and user_id = $2
+`
+
+type GetGymUserParams struct {
+	GymID  uuid.UUID
+	UserID uuid.UUID
+}
+
+func (q *Queries) GetGymUser(ctx context.Context, arg GetGymUserParams) (GymUser, error) {
+	row := q.db.QueryRowContext(ctx, getGymUser, arg.GymID, arg.UserID)
+	var i GymUser
+	err := row.Scan(
+		&i.UserID,
+		&i.GymID,
+		&i.Role,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const getGymUserRole = `-- name: GetGymUserRole :one
 SELECT role FROM gym_users
 WHERE user_id = $1 AND gym_id = $2

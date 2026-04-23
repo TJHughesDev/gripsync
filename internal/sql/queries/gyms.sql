@@ -23,6 +23,10 @@ VALUES ($1, $2, $3);
 SELECT * FROM gym_users
 WHERE gym_id = $1;
 
+-- name: GetGymUser :one
+SELECT * FROM gym_users
+WHERE gym_id = $1 and user_id = $2;
+
 -- name: GetUserGyms :many
 SELECT g.*
 FROM gyms g

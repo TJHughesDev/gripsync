@@ -14,12 +14,19 @@ WHERE user_id = $1 AND session_id = $2;
 SELECT * FROM bookings
 WHERE user_id = $1 AND session_id = $2;
 
--- name: ListBookingsByUser :many
-SELECT b.*, cs.start_datetime, cs.gym_id
+-- name: GetBookingsByUser :many
+SELECT 
+    b.session_id,
+    cs.start_datetime,
+    cs.end_datetime,
+    cs.gym_id,
+    ct.name
 FROM bookings b
 JOIN class_sessions cs ON b.session_id = cs.id
+JOIN class_templates ct ON cs.template_id = ct.id
 WHERE b.user_id = $1
-ORDER BY cs.start_datetime;
+  AND b.status = 'booked'
+ORDER BY cs.start_datetime ASC;
 
 -- name: CountBookingsForSession :one
 SELECT COUNT(*) FROM bookings

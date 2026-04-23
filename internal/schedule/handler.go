@@ -133,6 +133,9 @@ func(h *Handler) EnsureSessions(ctx context.Context, gymID uuid.UUID) error{
 				Capacity:      tmpl.Capacity,
 			})
 			if err != nil {
+				if err.Error() == "sql: no rows in result set" {
+					continue
+				}
 				return err
 			}
 		}
