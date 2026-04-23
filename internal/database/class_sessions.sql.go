@@ -65,6 +65,16 @@ func (q *Queries) CreateClassSession(ctx context.Context, arg CreateClassSession
 	return i, err
 }
 
+const deleteExpiredSessions = `-- name: DeleteExpiredSessions :exec
+DELETE FROM class_sessions
+WHERE start_datetime < NOW()
+`
+
+func (q *Queries) DeleteExpiredSessions(ctx context.Context) error {
+	_, err := q.db.ExecContext(ctx, deleteExpiredSessions)
+	return err
+}
+
 const getSessionByID = `-- name: GetSessionByID :one
 SELECT id, gym_id, template_id, start_datetime, end_datetime, capacity, is_cancelled, created_at FROM class_sessions
 WHERE id = $1
@@ -84,6 +94,67 @@ func (q *Queries) GetSessionByID(ctx context.Context, id uuid.UUID) (ClassSessio
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const getSessionsByGymAndRange = `-- name: GetSessionsByGymAndRange :many
+SELECT 
+    cs.id,
+    cs.template_id,
+    cs.start_datetime,
+    cs.end_datetime,
+    cs.capacity,
+    ct.name
+FROM class_sessions cs
+JOIN class_templates ct ON cs.template_id = ct.id
+WHERE cs.gym_id = $1
+  AND cs.start_datetime >= $2
+  AND cs.start_datetime < $3
+ORDER BY cs.start_datetime ASC
+`
+
+type GetSessionsByGymAndRangeParams struct {
+	GymID     uuid.UUID
+	StartTime time.Time
+	EndTime   time.Time
+}
+
+type GetSessionsByGymAndRangeRow struct {
+	ID            uuid.UUID
+	TemplateID    uuid.NullUUID
+	StartDatetime time.Time
+	EndDatetime   time.Time
+	Capacity      int32
+	Name          string
+}
+
+func (q *Queries) GetSessionsByGymAndRange(ctx context.Context, arg GetSessionsByGymAndRangeParams) ([]GetSessionsByGymAndRangeRow, error) {
+	rows, err := q.db.QueryContext(ctx, getSessionsByGymAndRange, arg.GymID, arg.StartTime, arg.EndTime)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetSessionsByGymAndRangeRow
+	for rows.Next() {
+		var i GetSessionsByGymAndRangeRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.TemplateID,
+			&i.StartDatetime,
+			&i.EndDatetime,
+			&i.Capacity,
+			&i.Name,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listSessionsByGym = `-- name: ListSessionsByGym :many

@@ -13,6 +13,7 @@ import (
 	"github.com/tjhughesdev/gripsync/internal/auth"
 	"github.com/tjhughesdev/gripsync/internal/classes"
 	"github.com/tjhughesdev/gripsync/internal/gym"
+	"github.com/tjhughesdev/gripsync/internal/schedule"
 
 	// "github.com/tjhughesdev/gripsync/internal/users"
 	"github.com/tjhughesdev/gripsync/internal/admin"
@@ -87,20 +88,21 @@ func main() {
 		),
 	)
 
-	// mux.Handle(
-	// 	"DELETE /gyms/{gym_id}/class-templates",
-	// 	auth.AuthMiddleware(secret)(
-	// 		http.HandlerFunc(classesHandler.DeleteClassTemplate),
-	// 	),
-	// )
+	mux.Handle(
+		"DELETE /gyms/{gym_id}/class-templates",
+		auth.AuthMiddleware(secret)(
+			http.HandlerFunc(classesHandler.DeleteClassTemplate),
+		),
+	)
 	
 
 	////////////////////
 	// schedule
 	////////////////////
+	scheduleHandler := schedule.NewHandler(queries)
 	mux.Handle(
 		"GET /gyms/{gym_id}/schedule",
-		http.HandlerFunc(classesHandler.GetSchedule),
+		http.HandlerFunc(scheduleHandler.GetSchedule),
 	)
 
 	// users

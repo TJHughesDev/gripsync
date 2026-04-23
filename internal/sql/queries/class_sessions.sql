@@ -23,7 +23,27 @@ AND start_datetime > NOW()
 AND is_cancelled = FALSE
 ORDER BY start_datetime;
 
+-- name: GetSessionsByGymAndRange :many
+SELECT 
+    cs.id,
+    cs.template_id,
+    cs.start_datetime,
+    cs.end_datetime,
+    cs.capacity,
+    ct.name
+FROM class_sessions cs
+JOIN class_templates ct ON cs.template_id = ct.id
+WHERE cs.gym_id = sqlc.arg(gym_id)
+  AND cs.start_datetime >= sqlc.arg(start_time)
+  AND cs.start_datetime < sqlc.arg(end_time)
+ORDER BY cs.start_datetime ASC;
+
 -- name: CancelSession :exec
 UPDATE class_sessions
 SET is_cancelled = TRUE
 WHERE id = $1;
+
+-- name: DeleteExpiredSessions :exec
+DELETE FROM class_sessions
+WHERE start_datetime < NOW();
+
