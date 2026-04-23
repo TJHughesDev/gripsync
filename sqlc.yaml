@@ -1,0 +1,11 @@
+version: "2"
+sql:
+  - schema: "internal/sql/schema"
+    queries: "internal/sql/queries"
+    engine: "postgresql"
+    gen:
+      go:
+        out: "internal/database"
+        overrides:
+          - column: "class_templates.start_time" # Specific Table + Column
+            go_type: "string"
