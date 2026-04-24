@@ -19,6 +19,26 @@ import (
 	"github.com/tjhughesdev/gripsync/internal/schedule"
 )
 
+func middlewareCors(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Allow your specific frontend origin
+		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+		// Allow the methods you are using
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS, PUT, DELETE")
+		// Allow the headers you are sending (like Authorization)
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+
+		// Handle "Preflight" requests
+		// Browsers send an OPTIONS request before POST/DELETE to check permissions
+		if r.Method == "OPTIONS" {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
+
 func main() {
 	const port = "8080"
 
@@ -56,6 +76,7 @@ func main() {
 	// 3. Router
 	// ------------------------
 	mux := http.NewServeMux()
+	handler := middlewareCors(mux)
 
 	// ========================
 	// AUTH
@@ -88,8 +109,8 @@ func main() {
 
 	// Join gym as member
 	mux.Handle("POST /gyms/{gym_id}/join",
-	auth.AuthMiddleware(secret)(
-		http.HandlerFunc(gymHandler.JoinGym),
+		auth.AuthMiddleware(secret)(
+			http.HandlerFunc(gymHandler.JoinGym),
 		),
 	)
 
@@ -97,6 +118,14 @@ func main() {
 	// CLASS TEMPLATES
 	// ========================
 	classesHandler := classes.NewHandler(queries)
+
+	// List class templates
+	mux.Handle(
+		"GET /gyms/{gym_id}/class-templates",
+		auth.AuthMiddleware(secret)(
+			http.HandlerFunc(classesHandler.ListClassTemplates),
+		),
+	)
 
 	// Create recurring class template
 	mux.Handle(
@@ -139,7 +168,6 @@ func main() {
 			http.HandlerFunc(bookingsHandler.BookSession),
 		),
 	)
-	
 
 	// Cancel booking
 	mux.Handle(
@@ -170,7 +198,7 @@ func main() {
 	// ------------------------
 	srv := &http.Server{
 		Addr:    ":" + port,
-		Handler: mux,
+		Handler: handler,
 	}
 
 	log.Println("server starting on port", port)

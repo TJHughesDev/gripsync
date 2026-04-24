@@ -69,7 +69,17 @@ func(h *Handler) CreateGym(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	jsonfuncs.RespondWithJSON(w, http.StatusCreated, gym)
+	type gymResponse struct {
+		ID        uuid.UUID `json:"id"`
+		Name      string    `json:"name"`
+		CreatedAt string    `json:"created_at"`
+	}
+
+	jsonfuncs.RespondWithJSON(w, http.StatusCreated, gymResponse{
+		ID:        gym.ID,
+		Name:      gym.Name,
+		CreatedAt: gym.CreatedAt.String(),
+	})
 }
 
 func (h *Handler) DeleteGym(w http.ResponseWriter, r *http.Request) {

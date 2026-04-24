@@ -79,7 +79,27 @@ func (h *Handler) CreateClassTemplate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	jsonfuncs.RespondWithJSON(w, http.StatusCreated, template)
+	type templateResponse struct {
+		ID              uuid.UUID `json:"id"`
+		GymID           uuid.UUID `json:"gym_id"`
+		Name            string    `json:"name"`
+		Description     string    `json:"description"`
+		DayOfWeek       int32     `json:"day_of_week"`
+		StartTime       string    `json:"start_time"`
+		DurationMinutes int32     `json:"duration_minutes"`
+		Capacity        int32     `json:"capacity"`
+	}
+
+	jsonfuncs.RespondWithJSON(w, http.StatusCreated, templateResponse{
+		ID:              template.ID,
+		GymID:           template.GymID,
+		Name:            template.Name,
+		Description:     template.Description.String,
+		DayOfWeek:       template.DayOfWeek,
+		StartTime:       template.StartTime,
+		DurationMinutes: template.DurationMinutes,
+		Capacity:        template.Capacity,
+	})
 }
 
 
@@ -106,6 +126,58 @@ func (h *Handler) DeleteClassTemplate(w http.ResponseWriter, r *http.Request) {
     }
 
     w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) ListClassTemplates(w http.ResponseWriter, r *http.Request) {
+	userID, ok := auth.GetUserIDFromContext(r.Context())
+	if !ok {
+		jsonfuncs.RespondWithError(w, http.StatusUnauthorized, "unauthorized", nil)
+		return
+	}
+
+	gymID, err := uuid.Parse(r.PathValue("gym_id"))
+	if err != nil {
+		jsonfuncs.RespondWithError(w, http.StatusBadRequest, "invalid gym id", err)
+		return
+	}
+
+	if err := h.CheckGymRole(r.Context(), userID, gymID); err != nil {
+		jsonfuncs.RespondWithError(w, http.StatusForbidden, err.Error(), nil)
+		return
+	}
+
+	templates, err := h.queries.ListClassTemplatesByGym(r.Context(), gymID)
+	if err != nil {
+		jsonfuncs.RespondWithError(w, http.StatusInternalServerError, "failed to list templates", err)
+		return
+	}
+
+	type templateResponse struct {
+		ID              uuid.UUID `json:"id"`
+		GymID           uuid.UUID `json:"gym_id"`
+		Name            string    `json:"name"`
+		Description     string    `json:"description"`
+		DayOfWeek       int32     `json:"day_of_week"`
+		StartTime       string    `json:"start_time"`
+		DurationMinutes int32     `json:"duration_minutes"`
+		Capacity        int32     `json:"capacity"`
+	}
+
+	res := make([]templateResponse, 0, len(templates))
+	for _, t := range templates {
+		res = append(res, templateResponse{
+			ID:              t.ID,
+			GymID:           t.GymID,
+			Name:            t.Name,
+			Description:     t.Description.String,
+			DayOfWeek:       t.DayOfWeek,
+			StartTime:       t.StartTime,
+			DurationMinutes: t.DurationMinutes,
+			Capacity:        t.Capacity,
+		})
+	}
+
+	jsonfuncs.RespondWithJSON(w, http.StatusOK, res)
 }
 
 func (h *Handler) CheckGymRole(ctx context.Context, userID, gymID uuid.UUID) error {
