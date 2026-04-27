@@ -53,7 +53,7 @@ function groupByDay(sessions, weekDays) {
 
 // ─── Accent colours (stable by class name) ───────────────────────────────────
 
-const ACCENTS = ['#3b82f6', '#8b5cf6', '#10b981', '#f97316', '#ef4444', '#14b8a6', '#ec4899']
+const ACCENTS = ['#f97316', '#8b5cf6', '#22c55e', '#3b82f6', '#ec4899', '#14b8a6', '#eab308']
 function accentFor(name) {
   return ACCENTS[name.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % ACCENTS.length]
 }
@@ -69,45 +69,44 @@ function ClassCard({ session, booked, booking, onBook }) {
 
   return (
     <div
-      className="bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden"
-      style={{ borderLeft: `3px solid ${color}` }}
+      className="rounded-lg overflow-hidden border border-white/[0.06]"
+      style={{ borderLeftColor: color, borderLeftWidth: '3px' }}
     >
-      <div className="p-2.5">
-        <p className="text-[11px] text-gray-400 leading-tight">
-          {formatTime(session.start_time)} – {formatTime(session.end_time)}
+      <div className="p-2.5 bg-zinc-800/70">
+        <p className="text-[10px] text-zinc-500 leading-tight font-medium tabular-nums">
+          {formatTime(session.start_time)} · {duration}m
         </p>
-
-        <p className="text-sm font-semibold leading-tight mt-0.5 truncate" style={{ color }}>
+        <p className="text-xs font-bold leading-tight mt-1 truncate" style={{ color }}>
           {session.name}
         </p>
 
-        <p className="text-[11px] text-gray-400 mt-0.5">{duration} min</p>
+        <div className="flex items-center justify-between mt-2 gap-1">
+          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+            isFull
+              ? 'bg-red-500/10 text-red-400'
+              : 'bg-white/[0.06] text-zinc-500'
+          }`}>
+            {session.booked_count}/{session.capacity}
+          </span>
+        </div>
 
-        <span className={`mt-1.5 inline-block text-[11px] font-medium px-1.5 py-0.5 rounded-full
-          ${isFull ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600'}`}>
-          Bookings: {session.booked_count}/{session.capacity}
-        </span>
-
-        <div className="mt-2">
+        <div className="mt-1.5">
           {booked ? (
-            <div className="flex items-center gap-1 text-[11px] font-semibold text-green-600">
+            <div className="flex items-center gap-1 text-[10px] font-bold text-green-400">
               <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
               </svg>
               Booked
             </div>
           ) : isFull ? (
-            <p className="text-[11px] text-gray-400 font-medium">Full</p>
+            <p className="text-[10px] text-zinc-600 font-semibold">Full</p>
           ) : (
             <button
               onClick={() => onBook(session.id)}
               disabled={isBooking}
-              className="w-full flex items-center justify-center gap-1 border border-gray-200 hover:border-blue-400 hover:text-blue-600 text-gray-500 text-[11px] font-semibold py-1 rounded transition-colors disabled:opacity-50"
+              className="w-full text-[10px] font-bold py-1 rounded-md bg-white/[0.04] hover:bg-orange-500/20 hover:text-orange-400 text-zinc-500 border border-white/[0.06] hover:border-orange-500/30 transition-all disabled:opacity-40"
             >
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              {isBooking ? '...' : 'BOOK'}
+              {isBooking ? '…' : 'BOOK'}
             </button>
           )}
         </div>
@@ -166,7 +165,6 @@ export default function SchedulePage({ navigate }) {
     try {
       await api.bookSession(sessionId)
       setBookedIds(prev => new Set([...prev, sessionId]))
-      // Update booked_count locally
       setSessions(prev => prev.map(s =>
         s.id === sessionId ? { ...s, booked_count: s.booked_count + 1 } : s
       ))
@@ -181,37 +179,37 @@ export default function SchedulePage({ navigate }) {
   const hasAnySessions = dayMap.some(d => d.length > 0)
 
   return (
-    <div className="px-4 py-6 max-w-screen-xl mx-auto">
+    <div className="px-5 py-8 max-w-screen-xl mx-auto">
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Schedule</h2>
-          {gymName && <p className="text-sm text-gray-500">{gymName}</p>}
+          <h2 className="text-2xl font-bold text-zinc-100 tracking-tight">Schedule</h2>
+          {gymName && <p className="text-sm text-zinc-500 mt-0.5">{gymName}</p>}
         </div>
 
         {/* Week navigator */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 bg-zinc-900 border border-white/[0.06] rounded-xl p-1">
           <button
             onClick={() => setWeekOffset(o => Math.max(0, o - 1))}
             disabled={weekOffset === 0}
-            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 rounded-lg hover:bg-white/[0.06] disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
           >
-            <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
 
-          <span className="text-sm font-medium text-gray-700 min-w-[160px] text-center">
+          <span className="text-sm font-medium text-zinc-300 min-w-[160px] text-center px-1">
             {formatWeekLabel(weekDays)}
           </span>
 
           <button
             onClick={() => setWeekOffset(o => Math.min(7, o + 1))}
             disabled={weekOffset === 7}
-            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 rounded-lg hover:bg-white/[0.06] disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
           >
-            <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
           </button>
@@ -219,29 +217,34 @@ export default function SchedulePage({ navigate }) {
       </div>
 
       {error && (
-        <div className="mb-4 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-4 py-3">
+        <div className="mb-5 text-sm text-red-400 bg-red-500/[0.08] border border-red-500/20 rounded-xl px-4 py-3">
           {error}
         </div>
       )}
 
       {/* Timetable grid */}
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-2xl border border-white/[0.06] bg-zinc-900 shadow-2xl shadow-black/30">
         <div className="min-w-[640px]">
 
           {/* Day headers */}
-          <div className="grid grid-cols-7 border-b border-gray-200">
+          <div className="grid grid-cols-7 border-b border-white/[0.06]">
             {weekDays.map((day, i) => {
               const today = isToday(day)
               return (
                 <div
                   key={i}
-                  className={`py-3 text-center border-r border-gray-200 last:border-r-0 ${today ? 'bg-blue-50' : ''}`}
+                  className={`py-3 text-center border-r border-white/[0.04] last:border-r-0 ${
+                    today ? 'bg-orange-500/[0.06]' : ''
+                  }`}
                 >
-                  <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">
+                  <p className={`text-[10px] font-bold uppercase tracking-widest ${
+                    today ? 'text-orange-400' : 'text-zinc-600'
+                  }`}>
                     {DAY_NAMES[i]}
                   </p>
-                  <div className={`w-8 h-8 mx-auto mt-1 rounded-full flex items-center justify-center text-base font-bold
-                    ${today ? 'bg-blue-600 text-white' : 'text-gray-700'}`}>
+                  <div className={`w-8 h-8 mx-auto mt-1.5 rounded-full flex items-center justify-center text-sm font-bold ${
+                    today ? 'bg-orange-500 text-white' : 'text-zinc-400'
+                  }`}>
                     {day.getUTCDate()}
                   </div>
                 </div>
@@ -253,25 +256,27 @@ export default function SchedulePage({ navigate }) {
           {loading ? (
             <div className="grid grid-cols-7">
               {Array.from({ length: 7 }).map((_, i) => (
-                <div key={i} className="p-2 border-r border-gray-200 last:border-r-0 min-h-[300px]">
-                  <div className="animate-pulse space-y-2">
-                    <div className="bg-gray-100 rounded-lg h-24" />
-                    <div className="bg-gray-100 rounded-lg h-20" />
+                <div key={i} className="p-2 border-r border-white/[0.04] last:border-r-0 min-h-[300px]">
+                  <div className="space-y-2">
+                    <div className="animate-pulse bg-zinc-800 rounded-lg h-20" />
+                    <div className="animate-pulse bg-zinc-800 rounded-lg h-16" />
                   </div>
                 </div>
               ))}
             </div>
           ) : !hasAnySessions ? (
-            <div className="py-20 text-center text-gray-400">
-              <p className="font-medium">No classes this week</p>
-              <p className="text-sm mt-1">Add class templates to generate sessions.</p>
+            <div className="py-24 text-center">
+              <p className="font-semibold text-zinc-500">No classes this week</p>
+              <p className="text-sm text-zinc-600 mt-1">Add class templates to generate sessions.</p>
             </div>
           ) : (
             <div className="grid grid-cols-7">
               {dayMap.map((daySessions, i) => (
                 <div
                   key={i}
-                  className={`p-2 space-y-2 border-r border-gray-200 last:border-r-0 min-h-[300px] ${isToday(weekDays[i]) ? 'bg-blue-50/30' : 'bg-gray-50/50'}`}
+                  className={`p-2 space-y-2 border-r border-white/[0.04] last:border-r-0 min-h-[300px] ${
+                    isToday(weekDays[i]) ? 'bg-orange-500/[0.03]' : ''
+                  }`}
                 >
                   {daySessions.map(session => (
                     <ClassCard

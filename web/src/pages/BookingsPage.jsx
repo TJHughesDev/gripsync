@@ -55,7 +55,7 @@ function MemberBookings({ navigate }) {
         sub={
           <>
             Head to{' '}
-            <button className="text-blue-500 hover:underline" onClick={() => navigate('schedule')}>
+            <button className="text-orange-500 hover:text-orange-400 transition-colors" onClick={() => navigate('schedule')}>
               Schedule
             </button>{' '}
             to book a class.
@@ -72,16 +72,16 @@ function MemberBookings({ navigate }) {
         {bookings.map((b) => (
           <div
             key={b.SessionID}
-            className="bg-white rounded-xl border border-gray-100 shadow-sm px-5 py-4 flex items-center justify-between gap-4"
+            className="bg-zinc-900 rounded-xl border border-white/[0.06] px-5 py-4 flex items-center justify-between gap-4 hover:border-white/[0.1] transition-colors"
           >
             <div className="min-w-0">
-              <p className="font-semibold text-gray-900 truncate">{b.Name}</p>
-              <p className="text-sm text-gray-500 mt-0.5">{formatDateTime(b.StartDatetime)}</p>
+              <p className="font-semibold text-zinc-100 truncate">{b.Name}</p>
+              <p className="text-sm text-zinc-500 mt-0.5">{formatDateTime(b.StartDatetime)}</p>
             </div>
             <button
               onClick={() => handleCancel(b.SessionID)}
               disabled={cancellingId === b.SessionID}
-              className="shrink-0 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-100 disabled:opacity-50 px-4 py-1.5 rounded-lg transition-colors"
+              className="shrink-0 text-xs font-semibold text-red-400 bg-red-500/[0.08] hover:bg-red-500/[0.14] border border-red-500/20 disabled:opacity-40 px-4 py-1.5 rounded-lg transition-colors"
             >
               {cancellingId === b.SessionID ? 'Cancelling…' : 'Cancel'}
             </button>
@@ -127,14 +127,14 @@ function GymBookings() {
         {bookings.map((b) => (
           <div
             key={b.booking_id}
-            className="bg-white rounded-xl border border-gray-100 shadow-sm px-5 py-4 flex items-center justify-between gap-4"
+            className="bg-zinc-900 rounded-xl border border-white/[0.06] px-5 py-4 flex items-center justify-between gap-4 hover:border-white/[0.1] transition-colors"
           >
             <div className="min-w-0">
-              <p className="font-semibold text-gray-900 truncate">{b.name}</p>
-              <div className="flex items-center gap-3 mt-0.5 text-sm text-gray-500">
+              <p className="font-semibold text-zinc-100 truncate">{b.name}</p>
+              <div className="flex items-center gap-3 mt-0.5 text-sm text-zinc-500">
                 <span>{formatDateTime(b.start_datetime)}</span>
-                <span className="text-gray-300">·</span>
-                <span className="truncate">{b.user_email}</span>
+                <span className="text-zinc-700">·</span>
+                <span className="truncate text-zinc-600">{b.user_email}</span>
               </div>
             </div>
           </div>
@@ -150,7 +150,7 @@ function SkeletonList() {
   return (
     <div className="space-y-3">
       {[1, 2, 3].map((i) => (
-        <div key={i} className="animate-pulse bg-gray-100 rounded-xl h-20" />
+        <div key={i} className="animate-pulse bg-zinc-900 rounded-xl h-20 border border-white/[0.06]" />
       ))}
     </div>
   )
@@ -158,16 +158,16 @@ function SkeletonList() {
 
 function EmptyState({ message, sub }) {
   return (
-    <div className="text-center py-20 text-gray-400">
-      <p className="font-medium">{message}</p>
-      {sub && <p className="text-sm mt-1">{sub}</p>}
+    <div className="text-center py-24">
+      <p className="font-semibold text-zinc-500">{message}</p>
+      {sub && <p className="text-sm text-zinc-600 mt-1">{sub}</p>}
     </div>
   )
 }
 
 function ErrorBanner({ msg }) {
   return (
-    <div className="mb-6 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-4 py-3">
+    <div className="mb-6 text-sm text-red-400 bg-red-500/[0.08] border border-red-500/20 rounded-xl px-4 py-3">
       {msg}
     </div>
   )
@@ -185,12 +185,12 @@ export default function BookingsPage({ navigate }) {
   }, [])
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
+    <div className="max-w-4xl mx-auto px-5 py-10">
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900">
+        <h2 className="text-2xl font-bold text-zinc-100 tracking-tight">
           {isOwner ? 'Class Bookings' : 'My Bookings'}
         </h2>
-        <p className="text-gray-500 mt-1 text-sm">
+        <p className="text-zinc-500 mt-1 text-sm">
           {isOwner
             ? `All member bookings for ${gymName}`
             : 'Your upcoming class reservations'}

@@ -12,13 +12,13 @@ import (
 )
 
 type Handler struct {
-	queries *database.Queries
+	queries   *database.Queries
 	jwtSecret string
 }
 
-func NewHandler(q *database.Queries, secret string) *Handler{
+func NewHandler(q *database.Queries, secret string) *Handler {
 	return &Handler{
-		queries: q,
+		queries:   q,
 		jwtSecret: secret,
 	}
 }
@@ -79,7 +79,6 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		Email    string `json:"email"`
@@ -87,7 +86,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type response struct {
-		Token string `json:"token"`
+		Token        string `json:"token"`
 	}
 
 	var params parameters
@@ -112,9 +111,9 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 3. Create JWT
-	expiresIn := 24 * time.Hour
-	token, err := MakeJWT(user.ID, h.jwtSecret, expiresIn)
+	// 3. Create JWT * RefreshToken
+	expiresIn := time.Hour
+	JWT, err := MakeJWT(user.ID, h.jwtSecret, expiresIn)
 	if err != nil {
 		jsonfuncs.RespondWithError(w, http.StatusInternalServerError, "could not create token", err)
 		return
@@ -122,13 +121,6 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	// 4. Return token
 	jsonfuncs.RespondWithJSON(w, http.StatusOK, response{
-		Token: token,
+		Token:        JWT,
 	})
 }
-
-
-
-
-// you need to inject config (jwtSecret)
-// Go uses closures to “remember” that config
-// it keeps your code clean, testable, and scalable

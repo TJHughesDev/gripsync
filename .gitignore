@@ -1,1 +1,11 @@
 .env
+
+# Node
+web/node_modules/
+web/dist/
+
+# Go binaries
+cmd/api/api
+
+# OS
+.DS_Store

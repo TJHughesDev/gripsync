@@ -56,6 +56,15 @@ type GymUser struct {
 	CreatedAt time.Time
 }
 
+type RefreshToken struct {
+	Token     string
+	UserID    uuid.UUID
+	CreatedAt sql.NullTime
+	UpdatedAt sql.NullTime
+	ExpiresAt time.Time
+	RevokedAt sql.NullTime
+}
+
 type User struct {
 	ID           uuid.UUID
 	Email        string

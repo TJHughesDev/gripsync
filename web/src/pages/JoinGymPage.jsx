@@ -50,20 +50,20 @@ export default function JoinGymPage({ navigate }) {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
+    <div className="max-w-4xl mx-auto px-5 py-10">
       <button
         onClick={() => navigate('dashboard')}
-        className="text-sm text-gray-500 hover:text-gray-900 flex items-center gap-1 mb-8 transition-colors"
+        className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-200 mb-10 transition-colors group"
       >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
         </svg>
         Back
       </button>
 
       <div className="max-w-lg">
-        <h2 className="text-2xl font-bold text-gray-900 mb-1">Join a gym</h2>
-        <p className="text-sm text-gray-500 mb-8">Search by name and request to join.</p>
+        <h2 className="text-2xl font-bold text-zinc-100 tracking-tight mb-1">Join a gym</h2>
+        <p className="text-sm text-zinc-500 mb-8">Search by name and join as a member.</p>
 
         <form onSubmit={handleSearch} className="flex gap-2 mb-6">
           <input
@@ -71,27 +71,27 @@ export default function JoinGymPage({ navigate }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search gym name…"
-            className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="input flex-1"
           />
           <button
             type="submit"
             disabled={searching || !query.trim()}
-            className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium px-4 py-2 rounded-lg text-sm transition-colors shrink-0"
+            className="btn-primary px-5 py-2.5 text-sm shrink-0"
           >
             {searching ? 'Searching…' : 'Search'}
           </button>
         </form>
 
         {error && (
-          <div className="mb-4 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-4 py-3">
+          <div className="mb-4 text-sm text-red-400 bg-red-500/[0.08] border border-red-500/20 rounded-xl px-4 py-3">
             {error}
           </div>
         )}
 
         {searched && results.length === 0 && (
-          <div className="text-center py-12 text-gray-400">
-            <p className="font-medium">No gyms found</p>
-            <p className="text-sm mt-1">Try a different name.</p>
+          <div className="text-center py-16">
+            <p className="font-semibold text-zinc-500">No gyms found</p>
+            <p className="text-sm text-zinc-600 mt-1">Try a different name.</p>
           </div>
         )}
 
@@ -104,26 +104,26 @@ export default function JoinGymPage({ navigate }) {
               return (
                 <div
                   key={gym.id}
-                  className="bg-white rounded-xl border border-gray-100 shadow-sm px-5 py-4 flex items-center justify-between gap-4"
+                  className="bg-zinc-900 rounded-xl border border-white/[0.06] px-5 py-4 flex items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
-                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-9 h-9 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0">
+                      <svg className="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                       </svg>
                     </div>
-                    <span className="font-medium text-gray-900 truncate">{gym.name}</span>
+                    <span className="font-medium text-zinc-100 truncate">{gym.name}</span>
                   </div>
 
                   {isMember ? (
-                    <span className="shrink-0 text-xs font-medium text-green-700 bg-green-50 border border-green-100 px-3 py-1.5 rounded-lg">
+                    <span className="shrink-0 text-xs font-semibold text-green-400 bg-green-500/10 border border-green-500/20 px-3 py-1.5 rounded-lg">
                       Already joined
                     </span>
                   ) : (
                     <button
                       onClick={() => handleJoin(gym)}
                       disabled={isJoining}
-                      className="shrink-0 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-xs font-semibold px-4 py-1.5 rounded-lg transition-colors"
+                      className="shrink-0 btn-primary px-4 py-1.5 text-xs"
                     >
                       {isJoining ? 'Joining…' : 'Join'}
                     </button>

@@ -29,45 +29,45 @@ export default function CreateGymPage({ navigate }) {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12">
+    <div className="max-w-4xl mx-auto px-5 py-12">
       <button
         onClick={() => navigate('dashboard')}
-        className="text-sm text-gray-500 hover:text-gray-900 flex items-center gap-1 mb-8 transition-colors"
+        className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-200 mb-10 transition-colors group"
       >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
         </svg>
         Back
       </button>
 
       <div className="max-w-md">
-        <h2 className="text-2xl font-bold text-gray-900 mb-1">Create a gym</h2>
-        <p className="text-sm text-gray-500 mb-8">You'll be set as the owner.</p>
+        <h2 className="text-2xl font-bold text-zinc-100 tracking-tight mb-1">Create a gym</h2>
+        <p className="text-sm text-zinc-500 mb-8">You'll be set as the owner and can manage class schedules.</p>
 
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+        <div className="card p-7">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Gym name</label>
+              <label className="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">Gym name</label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="input"
                 placeholder="e.g. Iron House"
               />
             </div>
 
             {error && (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+              <div className="text-sm text-red-400 bg-red-500/[0.08] border border-red-500/20 rounded-xl px-4 py-3">
                 {error}
-              </p>
+              </div>
             )}
 
             <button
               type="submit"
               disabled={loading || !name.trim()}
-              className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium py-2 rounded-lg text-sm transition-colors"
+              className="btn-primary w-full py-3 text-sm"
             >
               {loading ? 'Creating…' : 'Create gym'}
             </button>

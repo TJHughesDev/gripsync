@@ -30,21 +30,21 @@ export default function GymPickerPage({ navigate }) {
 
   if (!gyms && !error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-pulse text-gray-400 text-sm">Loading…</div>
+      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
+        <div className="text-zinc-600 text-sm animate-pulse">Loading…</div>
       </div>
     )
   }
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-12">
+    <div className="max-w-lg mx-auto px-5 py-12">
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-900">Select a gym</h2>
-        <p className="text-sm text-gray-500 mt-1">Choose which gym's schedule to view.</p>
+        <h2 className="text-2xl font-bold text-zinc-100 tracking-tight">Select a gym</h2>
+        <p className="text-sm text-zinc-500 mt-1">Choose which gym's schedule to view.</p>
       </div>
 
       {error && (
-        <div className="mb-6 text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-4 py-3">
+        <div className="mb-6 text-sm text-red-400 bg-red-500/[0.08] border border-red-500/20 rounded-xl px-4 py-3">
           {error}
         </div>
       )}
@@ -54,20 +54,20 @@ export default function GymPickerPage({ navigate }) {
           <button
             key={gym.id}
             onClick={() => selectGym(gym)}
-            className="w-full bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-5 py-4 flex items-center justify-between gap-4 text-left transition-colors group"
+            className="w-full bg-zinc-900 hover:bg-zinc-800/80 border border-white/[0.06] hover:border-orange-500/30 rounded-xl px-5 py-4 flex items-center justify-between gap-4 text-left transition-all group"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-9 h-9 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center shrink-0 group-hover:bg-orange-500/20 transition-colors">
+                <svg className="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
               </div>
               <div className="min-w-0">
-                <p className="font-semibold text-gray-900 truncate">{gym.name}</p>
-                <p className="text-xs text-gray-400 capitalize">{gym.role}</p>
+                <p className="font-semibold text-zinc-100 truncate">{gym.name}</p>
+                <p className="text-xs text-zinc-600 capitalize mt-0.5">{gym.role}</p>
               </div>
             </div>
-            <svg className="w-4 h-4 text-gray-400 group-hover:text-blue-600 shrink-0 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-zinc-600 group-hover:text-orange-500 shrink-0 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
           </button>

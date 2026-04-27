@@ -1,26 +1,25 @@
 package auth
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
-	"time"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	
 )
-
-// help my understand jwt from this 
 
 func MakeJWT(userID uuid.UUID, tokenSecret string, expiresIn time.Duration) (string, error) {
 	curTime := time.Now().UTC()
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
-		Issuer: "gripsync-acsess",
-		IssuedAt: jwt.NewNumericDate(curTime),
+		Issuer:    "gripsync-acsess",
+		IssuedAt:  jwt.NewNumericDate(curTime),
 		ExpiresAt: jwt.NewNumericDate(curTime.Add(expiresIn)),
-		Subject: userID.String(),
-	}) 
+		Subject:   userID.String(),
+	})
 
 	signedToken, err := token.SignedString([]byte(tokenSecret))
 	if err != nil {
@@ -41,7 +40,7 @@ func ValidateJWT(tokenString, tokenSecret string) (uuid.UUID, error) {
 
 		return []byte(tokenSecret), nil
 	})
-	
+
 	if err != nil {
 		return uuid.Nil, err
 	}
@@ -79,4 +78,13 @@ func GetBearerToken(headers http.Header) (string, error) {
 	}
 
 	return token, nil
+}
+
+func MakeRefreshToken() string {
+	b := make([]byte, 32)
+	_, err := rand.Read(b)
+	if err != nil {
+		return ""
+	}
+	return hex.EncodeToString(b)
 }

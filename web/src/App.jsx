@@ -22,7 +22,7 @@ export default function App() {
   const showNav = page !== 'auth'
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-zinc-950">
       {showNav && <Navbar page={page} navigate={navigate} />}
 
       {page === 'auth' && <AuthPage navigate={navigate} />}
