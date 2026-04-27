@@ -19,6 +19,7 @@ export default function CreateGymPage({ navigate }) {
       const gym = await api.createGym(name.trim())
       localStorage.setItem('gym_id', gym.id)
       localStorage.setItem('gym_name', gym.name)
+      localStorage.setItem('gym_role', 'owner')
       navigate('dashboard')
     } catch (err) {
       setError(err.message)

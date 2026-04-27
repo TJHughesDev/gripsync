@@ -6,6 +6,8 @@ import CreateGymPage from './pages/CreateGymPage'
 import SchedulePage from './pages/SchedulePage'
 import BookingsPage from './pages/BookingsPage'
 import ClassTemplatesPage from './pages/ClassTemplatesPage'
+import JoinGymPage from './pages/JoinGymPage'
+import GymPickerPage from './pages/GymPickerPage'
 
 export default function App() {
   const [page, setPage] = useState(() =>
@@ -29,6 +31,8 @@ export default function App() {
       {page === 'schedule' && <SchedulePage navigate={navigate} />}
       {page === 'bookings' && <BookingsPage navigate={navigate} />}
       {page === 'templates' && <ClassTemplatesPage navigate={navigate} />}
+      {page === 'join-gym' && <JoinGymPage navigate={navigate} />}
+      {page === 'gym-picker' && <GymPickerPage navigate={navigate} />}
     </div>
   )
 }

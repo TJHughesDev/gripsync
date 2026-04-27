@@ -169,3 +169,58 @@ func (h *Handler) GetUserBookings(w http.ResponseWriter, r *http.Request) {
 	// 3. Return
 	jsonfuncs.RespondWithJSON(w, http.StatusOK, bookings)
 }
+
+func (h *Handler) GetGymBookings(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	userID, ok := auth.GetUserIDFromContext(ctx)
+	if !ok {
+		jsonfuncs.RespondWithError(w, http.StatusUnauthorized, "user not authenticated", nil)
+		return
+	}
+
+	gymID, err := uuid.Parse(r.PathValue("gym_id"))
+	if err != nil {
+		jsonfuncs.RespondWithError(w, http.StatusBadRequest, "invalid gym id", err)
+		return
+	}
+
+	// Verify caller is owner
+	role, err := h.queries.GetGymUserRole(ctx, database.GetGymUserRoleParams{
+		UserID: userID,
+		GymID:  gymID,
+	})
+	if err != nil || role != "owner" {
+		jsonfuncs.RespondWithError(w, http.StatusForbidden, "not gym owner", nil)
+		return
+	}
+
+	rows, err := h.queries.GetGymBookings(ctx, gymID)
+	if err != nil {
+		jsonfuncs.RespondWithError(w, http.StatusInternalServerError, "failed to get bookings", err)
+		return
+	}
+
+	type bookingResponse struct {
+		BookingID     string `json:"booking_id"`
+		SessionID     string `json:"session_id"`
+		UserEmail     string `json:"user_email"`
+		Name          string `json:"name"`
+		StartDatetime string `json:"start_datetime"`
+		EndDatetime   string `json:"end_datetime"`
+	}
+
+	res := make([]bookingResponse, 0, len(rows))
+	for _, b := range rows {
+		res = append(res, bookingResponse{
+			BookingID:     b.BookingID.String(),
+			SessionID:     b.SessionID.String(),
+			UserEmail:     b.UserEmail,
+			Name:          b.ClassName,
+			StartDatetime: b.StartDatetime.Format("2006-01-02T15:04:05Z"),
+			EndDatetime:   b.EndDatetime.Format("2006-01-02T15:04:05Z"),
+		})
+	}
+
+	jsonfuncs.RespondWithJSON(w, http.StatusOK, res)
+}

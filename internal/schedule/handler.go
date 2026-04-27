@@ -2,6 +2,7 @@ package schedule
 
 import (
 	"net/http"
+	"strings"
 	"time"
 	"context"
 
@@ -36,18 +37,21 @@ func (h *Handler) GetSchedule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	now := time.Now().UTC()
-
-	// ✅ 2. Calculate start of week (Monday)
-	daysSinceMonday := int(now.Weekday()) - 1
-	if daysSinceMonday < 0 {
-		daysSinceMonday = 6
+	// ✅ 2. Determine week range (optional ?start=YYYY-MM-DD, defaults to current week Monday)
+	var startOfWeek time.Time
+	if startParam := r.URL.Query().Get("start"); startParam != "" {
+		if parsed, err := time.Parse("2006-01-02", startParam); err == nil {
+			startOfWeek = time.Date(parsed.Year(), parsed.Month(), parsed.Day(), 0, 0, 0, 0, time.UTC)
+		}
 	}
-
-	startOfWeek := time.Date(
-		now.Year(), now.Month(), now.Day(),
-		0, 0, 0, 0, time.UTC,
-	).AddDate(0, 0, -daysSinceMonday)
+	if startOfWeek.IsZero() {
+		now := time.Now().UTC()
+		daysSinceMonday := int(now.Weekday()) - 1
+		if daysSinceMonday < 0 {
+			daysSinceMonday = 6
+		}
+		startOfWeek = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC).AddDate(0, 0, -daysSinceMonday)
+	}
 
 	endOfWeek := startOfWeek.AddDate(0, 0, 7)
 
@@ -64,24 +68,27 @@ func (h *Handler) GetSchedule(w http.ResponseWriter, r *http.Request) {
 
 	// ✅ 4. Shape response
 	type response struct {
-		ID         uuid.UUID `json:"id"`
-		TemplateID uuid.NullUUID `json:"template_id"`
-		Name       string    `json:"name"`
-		StartTime  time.Time `json:"start_time"`
-		EndTime    time.Time `json:"end_time"`
-		Capacity   int32     `json:"capacity"`
+		ID          uuid.UUID     `json:"id"`
+		TemplateID  uuid.NullUUID `json:"template_id"`
+		Name        string        `json:"name"`
+		StartTime   time.Time     `json:"start_time"`
+		EndTime     time.Time     `json:"end_time"`
+		Capacity    int32         `json:"capacity"`
+		BookedCount int64         `json:"booked_count"`
 	}
 
 	res := make([]response, 0, len(dbSessions))
 
 	for _, s := range dbSessions {
+		booked, _ := h.queries.CountBookingsForSession(ctx, s.ID)
 		res = append(res, response{
-			ID:         s.ID,
-			TemplateID: s.TemplateID,
-			Name:       s.Name,
-			StartTime:  s.StartDatetime,
-			EndTime:    s.EndDatetime,
-			Capacity:   s.Capacity,
+			ID:          s.ID,
+			TemplateID:  s.TemplateID,
+			Name:        s.Name,
+			StartTime:   s.StartDatetime,
+			EndTime:     s.EndDatetime,
+			Capacity:    s.Capacity,
+			BookedCount: booked,
 		})
 	}
 
@@ -133,7 +140,8 @@ func(h *Handler) EnsureSessions(ctx context.Context, gymID uuid.UUID) error{
 				Capacity:      tmpl.Capacity,
 			})
 			if err != nil {
-				if err.Error() == "sql: no rows in result set" {
+				msg := err.Error()
+				if msg == "sql: no rows in result set" || strings.Contains(msg, "duplicate key") || strings.Contains(msg, "23505") {
 					continue
 				}
 				return err

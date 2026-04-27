@@ -31,8 +31,8 @@ export const api = {
   createGym: (name) =>
     request('/gyms', { method: 'POST', body: JSON.stringify({ name }) }),
 
-  getSchedule: (gymId) =>
-    request(`/gyms/${gymId}/schedule`),
+  getSchedule: (gymId, start) =>
+    request(`/gyms/${gymId}/schedule${start ? `?start=${start}` : ''}`),
 
   bookSession: (sessionId) =>
     request(`/sessions/${sessionId}/book`, { method: 'POST' }),
@@ -51,4 +51,16 @@ export const api = {
 
   deleteClassTemplate: (gymId, templateId) =>
     request(`/gyms/${gymId}/class-templates/${templateId}`, { method: 'DELETE' }),
+
+  getGymBookings: (gymId) =>
+    request(`/gyms/${gymId}/bookings`),
+
+  getMyGyms: () =>
+    request('/me/gyms'),
+
+  searchGyms: (name) =>
+    request(`/gyms/search?name=${encodeURIComponent(name)}`),
+
+  joinGym: (gymId) =>
+    request(`/gyms/${gymId}/join`, { method: 'POST' }),
 }

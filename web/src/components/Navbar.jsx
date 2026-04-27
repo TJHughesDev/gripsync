@@ -1,20 +1,20 @@
 export default function Navbar({ page, navigate }) {
   const gymId = localStorage.getItem('gym_id')
+  const gymRole = localStorage.getItem('gym_role')
 
   function logout() {
     localStorage.removeItem('token')
     localStorage.removeItem('email')
     localStorage.removeItem('gym_id')
     localStorage.removeItem('gym_name')
+    localStorage.removeItem('gym_role')
     navigate('auth')
   }
 
   function goToSchedule() {
-    if (!gymId) {
-      navigate('dashboard')
-    } else {
-      navigate('schedule')
-    }
+    if (!gymId) { navigate('dashboard'); return }
+    // Owners go straight to their gym; members pick from their gyms
+    navigate(gymRole === 'owner' ? 'schedule' : 'gym-picker')
   }
 
   const linkClass = (target) =>
@@ -44,7 +44,7 @@ export default function Navbar({ page, navigate }) {
           <button className={linkClass('bookings')} onClick={() => navigate('bookings')}>
             Bookings
           </button>
-          {gymId && (
+          {gymId && gymRole === 'owner' && (
             <button className={linkClass('templates')} onClick={() => navigate('templates')}>
               Classes
             </button>

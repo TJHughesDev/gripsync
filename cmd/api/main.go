@@ -91,6 +91,22 @@ func main() {
 	// ========================
 	gymHandler := gym.NewHandler(queries)
 
+	// Search gyms by name
+	mux.Handle(
+		"GET /gyms/search",
+		auth.AuthMiddleware(secret)(
+			http.HandlerFunc(gymHandler.SearchGyms),
+		),
+	)
+
+	// Get current user's gyms
+	mux.Handle(
+		"GET /me/gyms",
+		auth.AuthMiddleware(secret)(
+			http.HandlerFunc(gymHandler.GetMyGyms),
+		),
+	)
+
 	// Create gym (user becomes owner)
 	mux.Handle(
 		"POST /gyms",
@@ -182,6 +198,14 @@ func main() {
 		"GET /me/bookings",
 		auth.AuthMiddleware(secret)(
 			http.HandlerFunc(bookingsHandler.GetUserBookings),
+		),
+	)
+
+	// Get all bookings for a gym (owner only)
+	mux.Handle(
+		"GET /gyms/{gym_id}/bookings",
+		auth.AuthMiddleware(secret)(
+			http.HandlerFunc(bookingsHandler.GetGymBookings),
 		),
 	)
 

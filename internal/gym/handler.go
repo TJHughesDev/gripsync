@@ -1,11 +1,11 @@
 package gym
 
 import (
-	// "github.com/google/uuid"
 	"encoding/json"
 	"net/http"
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/tjhughesdev/gripsync/internal/auth"
@@ -136,6 +136,61 @@ func (h *Handler) JoinGym(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusCreated)
 }
 
+
+func (h *Handler) SearchGyms(w http.ResponseWriter, r *http.Request) {
+	query := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("name")))
+
+	allGyms, err := h.queries.ListGyms(r.Context())
+	if err != nil {
+		jsonfuncs.RespondWithError(w, http.StatusInternalServerError, "failed to search gyms", err)
+		return
+	}
+
+	type gymResult struct {
+		ID   uuid.UUID `json:"id"`
+		Name string    `json:"name"`
+	}
+
+	results := make([]gymResult, 0)
+	for _, g := range allGyms {
+		if query == "" || strings.Contains(strings.ToLower(g.Name), query) {
+			results = append(results, gymResult{ID: g.ID, Name: g.Name})
+		}
+	}
+
+	jsonfuncs.RespondWithJSON(w, http.StatusOK, results)
+}
+
+func (h *Handler) GetMyGyms(w http.ResponseWriter, r *http.Request) {
+	userID, ok := auth.GetUserIDFromContext(r.Context())
+	if !ok {
+		jsonfuncs.RespondWithError(w, http.StatusUnauthorized, "unauthorized", nil)
+		return
+	}
+
+	gyms, err := h.queries.GetUserGyms(r.Context(), userID)
+	if err != nil {
+		jsonfuncs.RespondWithError(w, http.StatusInternalServerError, "failed to get gyms", err)
+		return
+	}
+
+	type gymResponse struct {
+		ID   uuid.UUID `json:"id"`
+		Name string    `json:"name"`
+		Role string    `json:"role"`
+	}
+
+	results := make([]gymResponse, 0, len(gyms))
+	for _, g := range gyms {
+		role, _ := h.queries.GetGymUserRole(r.Context(), database.GetGymUserRoleParams{
+			UserID: userID,
+			GymID:  g.ID,
+		})
+		results = append(results, gymResponse{ID: g.ID, Name: g.Name, Role: role})
+	}
+
+	jsonfuncs.RespondWithJSON(w, http.StatusOK, results)
+}
 
 func (h *Handler) CheckGymRole(ctx context.Context, userID, gymID uuid.UUID) error {
     role, err := h.queries.GetGymUserRole(ctx, database.GetGymUserRoleParams{
